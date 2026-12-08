@@ -1,0 +1,10 @@
+{
+  "name": "dispatchpulse-twilio-voice-ai",
+  "version": "1.0.0",
+  "description": "DispatchPulse — 24/7 Real-Time Emergency Maintenance & Dispatch Voice AI Agent via Twilio ConversationRelay (Twilio Voice AI Hackathon 2026-2027)",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node tests/conversation-relay.test.mjs"
+  }
+}
