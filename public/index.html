@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DispatchPulse — Twilio ConversationRelay 24/7 Voice AI Dispatch Console</title>
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --surface: #111827;
+      --border: #243047;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --twilio: #f22f46;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: radial-gradient(circle at 80% 0%, #2b1020 0%, #0a0f1c 45%); color: var(--text); min-height: 100vh; }
+    header {
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: rgba(10, 15, 28, 0.9);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark {
+      width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #f22f46, #be123c);
+      display: grid; place-items: center; font-weight: 900; font-size: 14px;
+    }
+    .pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(242,47,70,0.16); color: #fda4af; border: 1px solid rgba(242,47,70,0.4); }
+    .pill.green { background: rgba(16,185,129,0.15); color: var(--emerald); border-color: rgba(16,185,129,0.4); }
+
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; margin-bottom: 16px; }
+    .card-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(30,41,59,0.45); font-size: 13.5px; font-weight: 800; }
+    .card-body { padding: 15px 16px; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 7px 12px; border-radius: 8px; border: 1px solid #334155;
+      background: #1e293b; color: var(--text);
+    }
+    button:hover { border-color: var(--twilio); }
+    button.primary { background: var(--twilio); border-color: var(--twilio); color: #fff; }
+    input {
+      flex: 1; background: #0a0f1c; color: var(--text); border: 1px solid #334155;
+      border-radius: 8px; padding: 8px 11px; font-size: 13px;
+    }
+
+    .transcript { display: flex; flex-direction: column; gap: 8px; min-height: 250px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
+    .bubble { padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; border: 1px solid var(--border); }
+    .bubble.caller { background: #0f1d33; border-left: 3.5px solid var(--cyan); }
+    .bubble.agent { background: #1e1320; border-left: 3.5px solid var(--twilio); }
+    .bubble.system { background: #0b1222; color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+
+    .ticket { background: #0b1222; border: 1px solid rgba(16,185,129,0.4); border-left: 4px solid var(--emerald); border-radius: 9px; padding: 11px 13px; margin-bottom: 9px; font-size: 12.5px; }
+    .tool-row { font-family: var(--mono); font-size: 11.5px; padding: 7px 9px; border-bottom: 1px dashed var(--border); color: #cbd5e1; }
+    .tool-row:last-child { border-bottom: none; }
+    pre { font-family: var(--mono); font-size: 11px; background: #080d18; padding: 10px; border-radius: 8px; color: #93c5fd; overflow: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark">DP</div>
+      <div>
+        <div style="font-weight:900; font-size:16px;">DispatchPulse <span style="color:var(--twilio); font-size:13px;">Twilio ConversationRelay</span></div>
+        <div style="font-size:11.5px; color:var(--muted);">Real-Time 24/7 Emergency Maintenance Voice AI · Barge-In &amp; DTMF · Live Tool Dispatch</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <span class="pill">Twilio Voice AI Hackathon ($30,000)</span>
+      <span class="pill green">WS /ws/conversation Ready</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <span>Live ConversationRelay Call Simulator (WebSocket Event Stream)</span>
+            <div class="btn-row">
+              <button id="btnDemoBurst">Simulate Burst Pipe Call</button>
+              <button id="btnDemoGas">Simulate P0 Gas Leak</button>
+              <button id="btnBargeIn">Test Interrupt (Barge-In)</button>
+              <button id="btnDtmf0">DTMF "0"</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="transcript" id="transcript"></div>
+            <div class="btn-row">
+              <input id="utteranceInput" placeholder="Speak as caller (e.g., Water is leaking under my sink in unit 304)..." />
+              <button class="primary" id="btnSend">Send Voice Prompt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span>Twilio TwiML Webhook Payload (POST /twiml)</span></div>
+          <div class="card-body">
+            <pre>&lt;Response&gt;
+  &lt;Connect&gt;
+    &lt;ConversationRelay
+      url="wss://your-public-host/ws/conversation"
+      welcomeGreeting="Hi, this is DispatchPulse 24/7 Property Support..."
+      ttsProvider="ElevenLabs"
+      transcriptionProvider="Deepgram"
+      interruptible="true"
+      dtmfDetection="true"
+    /&gt;
+  &lt;/Connect&gt;
+&lt;/Response&gt;</pre>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <span>Live Dispatched Technician Tickets</span>
+            <span class="pill green" id="ticketCount">0 Tickets</span>
+          </div>
+          <div class="card-body" id="ticketsBox">No emergency tickets dispatched yet.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span>Real-Time Agent Tool Calls</span></div>
+          <div class="card-body" style="padding:0;" id="toolsBox">
+            <div class="tool-row">Waiting for incoming call events...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let callSid = 'CA_LIVE_DEMO_01';
+
+    async function sendEvent(event) {
+      const res = await fetch('/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ callSid, event })
+      });
+      const data = await res.json();
+      renderSession(data.session);
+      await refreshTickets();
+    }
+
+    async function refreshTickets() {
+      const res = await fetch('/api/state');
+      const st = await res.json();
+      document.getElementById('ticketCount').textContent = `${st.dispatches.length} Ticket(s)`;
+      const box = document.getElementById('ticketsBox');
+      box.innerHTML = st.dispatches.length
+        ? st.dispatches.map(t => `
+            <div class="ticket">
+              <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:4px;">
+                <span>${t.ticketId} · Unit ${t.unit} (${t.resident})</span>
+                <span style="color:var(--emerald);">ETA ${t.etaMins}m · ${t.technician}</span>
+              </div>
+              <div style="color:var(--muted);">Severity: <strong>${t.severity}</strong> · Category: <strong>${t.category}</strong></div>
+              <div style="margin-top:3px;">"${t.issue}"</div>
+            </div>
+          `).join('')
+        : 'No emergency tickets dispatched yet.';
+    }
+
+    function renderSession(s) {
+      document.getElementById('transcript').innerHTML = s.turns.map(t => `
+        <div class="bubble ${t.role}">
+          <strong>${t.role === 'caller' ? 'Caller' : t.role === 'agent' ? 'DispatchPulse AI' : 'Relay Event'}:</strong> ${t.text}
+        </div>
+      `).join('');
+      document.getElementById('toolsBox').innerHTML = s.toolCalls.length
+        ? s.toolCalls.map(c => `<div class="tool-row"><strong style="color:var(--cyan);">${c.tool}</strong>(${JSON.stringify(c.input)}) → ${JSON.stringify(c.output)}</div>`).join('')
+        : '<div class="tool-row">No tool calls invoked yet.</div>';
+    }
+
+    async function runBurstDemo() {
+      callSid = 'CA_BURST_' + Date.now();
+      await sendEvent({ type: 'setup', from: '+1-415-555-0199' });
+      await sendEvent({ type: 'prompt', voicePrompt: 'Help! There is a burst pipe flooding my kitchen in unit 304!' });
+      await sendEvent({ type: 'prompt', voicePrompt: 'Yes, where is the water shutoff valve?' });
+    }
+
+    document.getElementById('btnDemoBurst').onclick = runBurstDemo;
+    document.getElementById('btnDemoGas').onclick = async () => {
+      callSid = 'CA_GAS_' + Date.now();
+      await sendEvent({ type: 'setup', from: '+1-415-555-0144' });
+      await sendEvent({ type: 'prompt', voicePrompt: 'I smell gas near the stove in unit 1108!' });
+    };
+    document.getElementById('btnBargeIn').onclick = () => sendEvent({ type: 'interrupt', utteranceUntilInterrupt: 'In Harborview Apartments, the cold-water shutoff' });
+    document.getElementById('btnDtmf0').onclick = () => sendEvent({ type: 'dtmf', digit: '0' });
+    document.getElementById('btnSend').onclick = async () => {
+      const inp = document.getElementById('utteranceInput');
+      if (!inp.value.trim()) return;
+      await sendEvent({ type: 'prompt', voicePrompt: inp.value.trim() });
+      inp.value = '';
+    };
+
+    runBurstDemo();
+  </script>
+</body>
+</html>
